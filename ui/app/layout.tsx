@@ -24,6 +24,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
+      <head>
+        <meta name="google-site-verification" content="_kKZB3-PU3g28jys4KafYwCMFAY-vnQIzp9MGOkCEGw" />
+        <meta name="keywords" content="일본, 여행, 서코료코, 도쿄여행, seokeoryoko" />
+      </head>
       <body
         className={`${dongle.variable} ${geistMono.variable} font-sans antialiased`}
       >
