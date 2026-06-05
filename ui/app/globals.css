@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: var(--font-dongle), system-ui, -apple-system, sans-serif;
+  @apply bg-brand-bg text-gray-800 antialiased;
+}
+
+@keyframes heroRiseTitle {
+  0% {
+    opacity: 0;
+    transform: translateY(14%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroRiseChar {
+  0% {
+    opacity: 0;
+    transform: translateY(16%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2%);
+  }
+}
+
+.hero-title-in {
+  animation: heroRiseTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.hero-char-in {
+  animation: heroRiseChar 1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+/* 등장 애니메이션이 끝난 뒤 글자만 둥실둥실 */
+.hero-float {
+  animation: heroFloat 4s ease-in-out 1.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title-in,
+  .hero-char-in {
+    opacity: 1;
+    animation: none;
+  }
+  .hero-float {
+    animation: none;
+  }
+}

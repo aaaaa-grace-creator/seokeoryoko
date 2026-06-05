@@ -1,0 +1,107 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+// 1. 유저(회원가입 및 프로필) 테이블
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  password     String
+  name         String
+  bio          String?  // 한 줄 소개
+  profileImage String?  // 프로필 사진 주소 (없을 수도 있음)
+  role         UserRole @default(USER)
+  createdAt    DateTime @default(now())
+  comments     Comment[] // 유저가 쓴 댓글들과 연결
+  likes        Like[]
+  recentViews  RecentView[]
+  boardPosts      BoardPost[] // 게시판에 쓴 글들
+  inquiries       Inquiry[]
+  inquiryReplies  InquiryReply[]
+}
+
+// 5. 게시판 글 테이블
+model BoardPost {
+  id        Int       @id @default(autoincrement())
+  title     String
+  content   String
+  authorId  Int
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  isPinned  Boolean   @default(false)
+  pinnedAt  DateTime?
+
+  @@index([createdAt])
+  @@index([isPinned, pinnedAt])
+}
+
+// 2. 댓글 테이블
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String   // 댓글 내용
+  createdAt DateTime @default(now())
+  userId    Int?     // 회원 댓글 (비회원은 null)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestName String?  // 비회원 닉네임
+  placeId   String   // 여행지나 게시글 식별자
+}
+
+// 3. 좋아요 테이블
+model Like {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  placeId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, placeId])
+  @@index([userId, createdAt])
+}
+
+// 4. 최근 본 여행지 테이블
+model RecentView {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  placeId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, placeId])
+  @@index([userId, createdAt])
+}
+
+model Inquiry {
+  id           Int            @id @default(autoincrement())
+  content      String
+  createdAt    DateTime       @default(now())
+  userId       Int?
+  user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestName    String?
+  contactEmail String?
+  replies      InquiryReply[]
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model InquiryReply {
+  id        Int      @id @default(autoincrement())
+  inquiryId Int
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  content   String
+  adminId   Int
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([inquiryId, createdAt])
+}
